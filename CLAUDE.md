@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-한국관광공사 공공데이터 기반 **관광 챗봇** (웹·모바일 브라우저).
+한국관광공사 공공데이터 기반 **관광 안내 Voice AI Agent 파일럿** (모바일 웹에서 마이크로 묻고 음성으로 답, 2026-12-02 텍스트 챗봇에서 방향 전환).
+기반 논문: "A Frontend-Backend Architecture for Tool Calls in Full-Duplex Speech Models" (arXiv:2609.19334, <https://arxiv.org/abs/2609.19334>) — 산출물마다 제목+링크를 표기한다.
 기술 상세는 [`TECH_STACK.md`](TECH_STACK.md), 사전 분석·결정 이력은 [`docs/analysis/00-initial-analysis.md`](docs/analysis/00-initial-analysis.md).
 
 ## 작업 환경
