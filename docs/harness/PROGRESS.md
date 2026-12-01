@@ -1,7 +1,7 @@
 # PROGRESS
 - 현재 단계: **방향 전환(2026-12-02) — Voice AI Agent 파일럿으로 Phase 1(요구사항)부터 다시.** 기존 G1~G4 승인본은 git `4a578cf` 시점이 마지막
 - 게이트: G1 ✅ (2026-11-07) · G2 ✅ (2026-11-07) · G3 ✅ (2026-11-07, 재검토 재승인 2026-11-21) · G4 ✅ (2026-11-21) · G5 (작업별, 아래 표)
-- 다음 할 일: Phase 1 요구사항 재작성(`requirements.md`) → G1 승인 → G2 스택(STT·TTS·VAD·턴 감지, RTX 4060 8GB) → G3 아키텍처 → G4 작업목록. 입력 문서: `docs/analysis/02-voice-agent-pilot.md`
+- 다음 할 일: **G1 승인 대기** — `requirements.md` Voice AI Agent 초안(2026-12-02) 작성 완료, 확인 질문 Q1~Q4(비용 상한·임베딩·입력 검사 보류·데이터 범위) 사용자 답변 필요. 승인 후 G2 스택(STT·TTS·VAD·턴 감지, RTX 4060 8GB)
 - 브랜치: `dev`(작업 기준) · `prod`(릴리스). 2026-11-07 로컬 `master` → `prod` 이름 변경, `dev` 생성. 원격 반영(push·기본 브랜치 변경·원격 master 삭제)은 사용자가 직접
 
 | 작업id | spec/test | 브랜치 | 구현·테스트 | 커밋 | G5 병합 |
