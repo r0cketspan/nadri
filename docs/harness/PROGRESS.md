@@ -1,7 +1,7 @@
 # PROGRESS
-- 현재 단계: **방향 전환(2026-12-02) — Voice AI Agent 파일럿으로 Phase 1(요구사항)부터 다시.** 기존 G1~G4 승인본은 git `4a578cf` 시점이 마지막
-- 게이트: G1 ✅ (2026-11-07) · G2 ✅ (2026-11-07) · G3 ✅ (2026-11-07, 재검토 재승인 2026-11-21) · G4 ✅ (2026-11-21) · G5 (작업별, 아래 표)
-- 다음 할 일: **G1 승인 대기** — `requirements.md` Voice AI Agent 요구사항에 사용자 답변(Q1~Q4·전이중·기기 등) 반영 완료(2026-12-02). 사용자가 "승인"하면: README·CLAUDE.md 소개 문구+논문 링크 수정 → G2 스택(STT·TTS·VAD·턴 감지, RTX 4060 8GB, iPhone Safari 접속 방법). 작업 브랜치 `docs/voice-agent-redesign`(dev에 직접 커밋하지 않음)
+- 현재 단계: **Voice AI Agent 재설계 — G1 통과(2026-12-02), 다음은 Phase 2a 기술스택(G2).** 작업 브랜치 `docs/voice-agent-redesign`
+- 게이트(Voice AI Agent 재설계): **G1 ✅ (2026-12-02)** · G2 · G3 · G4 · G5 (작업별). 이전(텍스트 챗봇) G1~G4 승인본은 git `4a578cf` 시점, 아래 표·결정 로그는 그때 기록
+- 다음 할 일: Phase 2a — solution-architect로 기술스택 후보·검증(G2): STT·TTS·VAD·턴 감지 모델(RTX 4060 8GB 동시 적재, 한국어 품질·라이선스), `gpt-6-luna` 첫 응답 시간, WSL2 Docker GPU, iPhone Safari 접속 방법(HTTPS·음성 연결), 프론트·서버 틀. 검증 항목은 `requirements.md` §10. G2 승인 후 README 스택 표·TECH_STACK 갱신
 - 브랜치: `dev`(작업 기준) · `prod`(릴리스). 2026-11-07 로컬 `master` → `prod` 이름 변경, `dev` 생성. 원격 반영(push·기본 브랜치 변경·원격 master 삭제)은 사용자가 직접
 
 | 작업id | spec/test | 브랜치 | 구현·테스트 | 커밋 | G5 병합 |
