@@ -1,7 +1,7 @@
 # PROGRESS
-- 현재 단계: **Voice AI Agent 재설계 — G1 통과(2026-12-02), 다음은 Phase 2a 기술스택(G2).** 작업 브랜치 `docs/voice-agent-redesign`
-- 게이트(Voice AI Agent 재설계): **G1 ✅ (2026-12-02)** · G2 · G3 · G4 · G5 (작업별). 이전(텍스트 챗봇) G1~G4 승인본은 git `4a578cf` 시점, 아래 표·결정 로그는 그때 기록
-- 다음 할 일: Phase 2a — solution-architect로 기술스택 후보·검증(G2): STT·TTS·VAD·턴 감지 모델(RTX 4060 8GB 동시 적재, 한국어 품질·라이선스), `gpt-6-luna` 첫 응답 시간, WSL2 Docker GPU, iPhone Safari 접속 방법(HTTPS·음성 연결), 프론트·서버 틀. 검증 항목은 `requirements.md` §10. G2 승인 후 README 스택 표·TECH_STACK 갱신
+- 현재 단계: **Voice AI Agent 재설계 — G2 통과(2026-12-02), 다음은 Phase 2b 아키텍처(G3).** G2 문서 브랜치 `docs/voice-agent-g2-stack`(사용자 PR 병합 대기)
+- 게이트(Voice AI Agent 재설계): **G1 ✅ (2026-12-02)** · **G2 ✅ (2026-12-02)** · G3 · G4 · G5 (작업별). 이전(텍스트 챗봇) G1~G4 승인본은 git `4a578cf` 시점, 아래 표·결정 로그는 그때 기록
+- 다음 할 일: 사용자가 PR 병합 → `dev` pull → 새 브랜치(`docs/voice-agent-g3-architecture`)에서 `architecture.md` 다시 작성(컨테이너·WebSocket 메시지·상태·앞단 판단·LangGraph·검증·취소). 구성도 이미지·ERD·SECURITY_GUIDE·README 나머지 절도 G3에서. 전이중 정의(D-213)는 구성도로 확인받기
 - 브랜치: `dev`(작업 기준) · `prod`(릴리스). 2026-11-07 로컬 `master` → `prod` 이름 변경, `dev` 생성. 원격 반영(push·기본 브랜치 변경·원격 master 삭제)은 사용자가 직접
 
 | 작업id | spec/test | 브랜치 | 구현·테스트 | 커밋 | G5 병합 |
@@ -41,7 +41,7 @@
 - `docs/harness/erd.md` + `docs/images/erd.svg·png` — ERD 18개 테이블(2026-11-21 G3 재승인 19개 → 2026-11-22 `quota_requests` 삭제), README.md 반영. 한글 명칭 정본 = ERD = DDL COMMENT
 - `SECURITY_GUIDE.md`(루트) — AI 보안 가이드 (2026-11-21, 사용자 요청으로 간결본: 최근 사고 → 위협 유형 → 막는 방법 → 테스트. 위협 이름은 `한글 (영문 정식 명칭)`, 요구사항 ID·근거 ID 넣지 않음. 세부 설계는 architecture.md에)
 - `docs/images/src/` — 구성도·ERD 생성 스크립트(`arch.py`, `erd.py`, `icons.json`). 렌더: debian 컨테이너 + librsvg2-bin + fonts-noto-cjk
-- `docs/harness/stack-options.md` — **G2 승인본** (2026-11-07). S1~S21 후보·트레이드오프·사용자 답변, 조사 사실 F1~F12
+- `docs/harness/stack-options.md` — **Voice AI Agent G2 승인본** (2026-12-02, 맨 앞 "G2 결과"가 최종). 이전 G2 승인본(2026-11-07)은 git `4a578cf`: S1~S21 후보·트레이드오프·사용자 답변, 조사 사실 F1~F12
 
 - `docs/harness/tasks/01-e2e-tools-slice/`, `02-e2e-chat-slice/` — spec.md·test.md (2026-11-21, 확인 질문 결정 반영)
 - `docs/harness/tasks/03`~`07` — spec.md·test.md (2026-11-21, 확인 질문 결정 반영).
@@ -51,6 +51,7 @@
 - `docs/harness/tasks/23`~`26` — spec.md·test.md (2026-11-22 초안, 2026-11-28 확인 질문 결정 반영). 병렬 작성 후 24를 기준으로 맞춤: 24가 `eval_reports.stats` 구조의 주인(§9, 공격 세트는 `stats.attack_set`), 23 `run_attack_set`은 `AttackReport`를 돌려주고 24 `to_attack_summary`가 변환(`to_stats()`는 CLI 결과 파일용), 23이 `sf` 없이도 사용량 기록, `UsageRecord.kind`는 23이 `eval`·24가 `proposal` 추가 · 25 화면 키는 24 §9 그대로 + 모르는 키는 "기타 집계" 표 · 조정 설정값은 compose `x-tuning` 하나로 api·tour-tools·ingest 공유(24-Q2·26-Q5, 26 C-27 검사). 발견한 앞 작업 불일치: **21 빈 DB에서 스케줄러가 전체 초기 적재를 스스로 시작**(26-Q1), **간접 인젝션 공격자 주소가 "툴 결과에 있던 주소" 규칙을 통과**(23-Q11, 지금은 검증 에이전트만 막음), 04 `PROPOSAL_TARGETS`에 `faq_cache` 없음(24-Q1), 20 `lock.py`에 키 2 없음(24-Q14), [PL] 23 의존 08→08·22(23-Q10)·25가 19 함수 사용(25-Q6), 03 `--limit`→`--max-items`([PL] 26 완료 기준), [A] §9·§2·ADR-01 문구가 확정 spec과 다름(26-Q8), lightrag healthcheck 없음(26-Q2)
 
 ## 결정 로그 (게이트에서 바뀐 것)
+- 2026-12-02 **G2 승인(Voice AI Agent)**: 논문에서 따라 할 수 있는 것은 모두 따라 한다(벤치마킹 목적). STT Nemotron · TTS Supertonic 3 GPU(사용자가 들어 보고 선택, Magpie 제외) · 앞단 LLM이 `<tc_bos>` 판단, 뒷단 LangGraph는 툴이 필요할 때만, 검증도 툴을 쓴 답만 · `gpt-6-luna` 생각 모드 없음 · 끼어들기 Silero 0.3초 · 웹앱 + 글 입력, PC 브라우저 먼저(G1 D-201·D-214 변경) · 툴 9개(`get_crowd` 포함) · NVIDIA Container Toolkit 설치 확인
 - 2026-11-28 01 구현 중 확인(spec.md "확인됨" 반영): LightRAG v1.5.7 env 키 이름 일치, 문서 API 경로·`X-API-Key` 확인, 이미지 `ghcr.io/hkuds/lightrag:v1.5.7`·WORKING_DIR `/app/data/rag_storage`, pg18 데이터 볼륨 `/var/lib/postgresql`. LightRAG가 file_source를 basename으로 저장 → 경로 `/`를 `__`로 바꿔 보냄(A7 대안 범위, 코드 처리). FastMCP는 `host="0.0.0.0"`으로 생성(기본값이면 DNS 리바인딩 보호로 `tour-tools` 호스트 거부). 이미지 크기 app 415MB / tools 5.13GB(CUDA 휠 없음)
 - 2026-10-25 (G1 전): 리버스 프록시 Caddy → **Nginx**
 - 2026-10-25 (G1 전): 프로젝트 이름 **nadri**. 로컬 디렉터리는 `myAgent` 유지
