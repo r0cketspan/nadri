@@ -1,7 +1,7 @@
 # PROGRESS
 - 현재 단계: **Voice AI Agent 재설계 — G3 통과(2026-12-03), 다음은 Phase 3 작업목록(G4).**
 - 게이트(Voice AI Agent 재설계): **G1 ✅ (2026-12-02)** · **G2 ✅ (2026-12-02)** · **G3 ✅ (2026-12-03)** · G4 · G5 (작업별). 이전(텍스트 챗봇) G1~G4 승인본은 git `4a578cf` 시점, 아래 표·결정 로그는 그때 기록
-- 다음 할 일: 사용자가 G3 PR 병합 → dev pull → 새 브랜치 `docs/voice-agent-g4-tasks` → `program_list.md`를 새로 작성(G4). 첫 작업들에서 architecture.md §15의 A1~A4 확인
+- 다음 할 일: README PR(`docs/readme-refresh`) 병합 → dev pull → 새 브랜치 `docs/voice-agent-g4-tasks` → `program_list.md`를 새로 작성(G4). G3 PR #3은 병합됨. 첫 작업들에서 architecture.md §15의 A1~A4 확인
 - 브랜치: `dev`(작업 기준) · `prod`(릴리스). 2026-11-07 로컬 `master` → `prod` 이름 변경, `dev` 생성. 원격 반영(push·기본 브랜치 변경·원격 master 삭제)은 사용자가 직접
 
 | 작업id | spec/test | 브랜치 | 구현·테스트 | 커밋 | G5 병합 |

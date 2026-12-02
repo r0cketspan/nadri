@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" font-family="Noto Sans CJK KR, sans-serif">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="0.55" stop-color="#5b21b6"/><stop offset="1" stop-color="#0f766e"/></linearGradient><linearGradient id="pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient><clipPath id="r"><rect width="1600" height="520" rx="32"/></clipPath></defs><g clip-path="url(#r)">
+<rect width="1600" height="520" fill="url(#bg)"/>
+<path d="M0 520 V420 L190 330 L330 400 L540 290 L760 410 L960 330 L1180 420 L1370 310 L1600 400 V520Z" fill="#fff" fill-opacity="0.07"/>
+<path d="M0 520 V470 L260 400 L470 460 L720 385 L980 470 L1240 400 L1600 460 V520Z" fill="#fff" fill-opacity="0.08"/>
+<circle cx="300" cy="215" r="167" fill="none" stroke="#fff" stroke-opacity="0.28" stroke-width="3"/>
+<circle cx="300" cy="215" r="209" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="3"/>
+<path d="M300 420 C255 355 175 300 175 215 A125 125 0 1 1 425 215 C425 300 345 355 300 420Z" fill="url(#pin)"/>
+<rect x="224" y="192.0" width="16" height="46" rx="8" fill="#2563eb"/>
+<rect x="258" y="169.0" width="16" height="92" rx="8" fill="#4f46e5"/>
+<rect x="292" y="147.0" width="16" height="136" rx="8" fill="#7c3aed"/>
+<rect x="326" y="169.0" width="16" height="92" rx="8" fill="#4f46e5"/>
+<rect x="360" y="192.0" width="16" height="46" rx="8" fill="#2563eb"/>
+<text x="570" y="222" font-size="132" font-weight="800" fill="#fff" letter-spacing="-3">Nadri</text>
+<text x="576" y="292" font-size="40" font-weight="700" fill="#fff">말로 묻고 음성으로 듣는 관광 안내</text>
+<text x="576" y="342" font-size="30" fill="#dbeafe">Voice AI Agent</text>
+<rect x="1245" y="163.0" width="8" height="24.0" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1262" y="150.2" width="8" height="49.6" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1279" y="135.6" width="8" height="78.9" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1296" y="135.5" width="8" height="79.0" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1313" y="157.1" width="8" height="35.9" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1330" y="135.8" width="8" height="78.4" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1347" y="112.5" width="8" height="125.0" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1364" y="116.5" width="8" height="117.0" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1381" y="147.6" width="8" height="54.7" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1398" y="138.6" width="8" height="72.8" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1415" y="114.5" width="8" height="121.0" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1432" y="119.1" width="8" height="111.9" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1449" y="145.6" width="8" height="58.7" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1466" y="151.7" width="8" height="46.6" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1483" y="138.8" width="8" height="72.4" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1500" y="144.8" width="8" height="60.4" rx="4" fill="#fff" fill-opacity="0.38"/>
+<rect x="1517" y="157.9" width="8" height="34.2" rx="4" fill="#fff" fill-opacity="0.38"/>
+</g></svg>
