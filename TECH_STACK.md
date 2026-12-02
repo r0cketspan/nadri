@@ -4,7 +4,7 @@
 
 > **기반 논문**: "A Frontend-Backend Architecture for Tool Calls in Full-Duplex Speech Models", arXiv:2609.19334 — <https://arxiv.org/abs/2609.19334>
 
-후보 비교와 실측값은 [`docs/harness/stack-options.md`](docs/harness/stack-options.md). 컨테이너 구성·데이터 흐름의 상세 설계는 G3에서 정한다([`architecture.md`](docs/harness/architecture.md)는 아직 이전 설계다).
+후보 비교와 실측값은 [`docs/harness/stack-options.md`](docs/harness/stack-options.md). 컨테이너 구성·데이터 흐름의 상세 설계는 [`architecture.md`](docs/harness/architecture.md)에 있다.
 
 ---
 
@@ -19,7 +19,7 @@
 | 말 끝 판단 | **Smart Turn v3.2** (CPU) | |
 | 글 → 음성(TTS) | **Supertonic 3** (GPU, onnxruntime-gpu) | 문장 단위로 만들어 재생. 실측 중앙값 0.16초 |
 | LLM | **`gpt-6-luna`** 하나 (생각 모드 없음) | 판단·답·검증·LightRAG 인덱싱. 다른 회사로 대체하지 않음 |
-| 에이전트 | 앞단 판단 LLM + 뒷단 **LangGraph ReAct** | LangGraph는 툴이 필요할 때만 |
+| 에이전트 | Front-End 판단 LLM + Back-End **LangGraph ReAct** | LangGraph는 툴이 필요할 때만 |
 | 툴 연결 | MCP 서버 `tour-tools` (`mcp` 1.30.x) | 툴 9개 |
 | 서버 | **FastAPI** + asyncio (Python 3.12, uv) | 음성 대화 흐름은 직접 작성 |
 | 음성 연결 | **WebSocket** + PCM 16비트 | 올림 16kHz |
@@ -39,7 +39,7 @@ STT·TTS·LLM은 인터페이스 뒤에 두어 설정값으로 바꿔 끼운다(
 
 ```
 내 음성 → Nemotron 전사 (글 입력은 여기를 건너뜀)
-        → 앞단 판단 LLM
+        → Front-End 판단 LLM
             ├─ 바로 답 ───────────→ 유해성 검사 → Supertonic
             └─ <tc_bos> → 필러 재생
                  → LangGraph 툴 호출 → 검증 1회 + 유해성 검사 → Supertonic
@@ -51,8 +51,8 @@ AI가 말하는 중에도 계속 듣는다. 사용자가 끼어들면 재생을 
 | 논문 | 우리 |
 |---|---|
 | 모델 하나가 전사와 판단을 함께 출력 | Nemotron 전사 → LLM이 판단 |
-| 필러를 앞단 모델이 생성 | 미리 만든 고정 문구 |
-| 뒷단 답을 앞단이 따라 말함 | 검증한 답을 TTS로 바로 보냄 |
+| 필러를 Front-End 모델이 생성 | 미리 저장한 긴 안내 멘트 여러 개 |
+| Back-End 답을 Front-End가 따라 말함 | 검증한 답을 TTS로 바로 보냄 |
 | 스트리밍 TTS | 문장 단위 TTS |
 | 검증 없음 | 툴을 쓴 답만 검증 1회 |
 
