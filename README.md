@@ -5,13 +5,12 @@
 > **기반 논문**: Ke Hu 외, **"A Frontend-Backend Architecture for Tool Calls in Full-Duplex Speech Models"**, arXiv:2609.19334 — <https://arxiv.org/abs/2609.19334>
 > 이 프로젝트는 이 논문의 동작(바로 답하기 / 필러를 먼저 말하고 툴 호출 / 끼어들기)을 한국어 관광 안내로 재현하는 개인용 파일럿입니다.
 
-> **상태: 방향 전환 후 재설계 중 (2026-12-02)**
-> 텍스트 관광 챗봇에서 Voice AI Agent로 방향을 바꿨습니다. 새 요구사항(G1, [`docs/harness/requirements.md`](docs/harness/requirements.md))이 승인되었고, 다음은 기술스택(G2) → 아키텍처(G3) → 작업목록(G4)입니다. 데이터·검색 뒷단(TourAPI 적재 → 위키 → LightRAG → MCP 툴)은 이미 구현되어 그대로 씁니다. 진행 상황은 [`docs/harness/PROGRESS.md`](docs/harness/PROGRESS.md)에 있습니다.
-> **아래 "아키텍처"·"기술 스택" 이하 절은 이전(텍스트 챗봇) 설계 기준입니다. G2·G3 승인 때 새 설계로 바꿉니다.**
+> **상태: 재설계 중 (2026-12-02)** — 요구사항(G1)·기술스택(G2) 승인 완료, 다음은 아키텍처(G3)입니다. 데이터·검색 뒷단(TourAPI 적재 → 위키 → LightRAG → MCP 툴)은 구현되어 있습니다. 진행 상황은 [`docs/harness/PROGRESS.md`](docs/harness/PROGRESS.md)에 있습니다.
+> **아래 "아키텍처" 그림, "DB 구조", "레포 구조", "보안" 절은 아직 이전(텍스트 챗봇) 설계입니다. G3에서 바꿉니다.**
 
 ## 무엇을 하나
 
-- **음성으로 묻고 음성으로 답하기**: 로그인 없이 화면 하나에서 마이크로 말하면 전사 → 판단 → 답변 → 음성 합성까지 이어집니다. 우선 본인 1명, iPhone Safari 기준입니다.
+- **음성으로 묻고 음성으로 답하기**: 로그인 없이 웹앱 화면 하나에서 말하거나 글로 물으면 음성과 글로 함께 답합니다. 우선 본인 1명, PC 브라우저부터 확인합니다.
 - **바로 답하기 / 필러 후 조회**: 바로 답할 수 있는 말은 즉시 답합니다. 조회가 필요하면 "확인해 볼게요" 같은 필러를 먼저 말하고, 그동안 툴을 호출해 최종 답을 말합니다.
 - **끼어들기(전이중)**: AI가 말하는 중에도 계속 듣고, 사용자가 말하면 멈추고 듣습니다.
 - **근거 있는 답변**: 운영시간·요금·위치 같은 관광 정보는 LLM이 기억으로 답하지 않습니다. 공공데이터를 조회한 결과로만 답하고, **출처와 기준일**을 화면에 보여 줍니다.
@@ -29,23 +28,18 @@
 
 | 영역 | 선택 |
 |---|---|
-| 프론트엔드 | Next.js 16 (App Router, TypeScript) + Tailwind CSS 4 + shadcn/ui, PWA, 관리자 백오피스(`/admin`) |
-| 백엔드(BFF) | FastAPI (Python 3.12, uv) + SQLAlchemy 2.x(async) + Alembic |
-| 에이전트 | **LangGraph** — 답변 에이전트 + 검증 에이전트 (api 안에서 실행) |
-| LLM 호출 | **LangChain** (`ChatOpenAI`, `OpenAIEmbeddings`) · STT·Moderation만 OpenAI SDK |
-| LLM | OpenAI API `gpt-6-luna` (답변·검증·분류·제목·요약·평가·인덱싱 통일) |
-| 임베딩 | OpenAI `text-embedding-3-small` |
-| Graph RAG | LightRAG + 리랭커 (`bge-reranker-v2-m3` CrossEncoder, ONNX Runtime int8, tour-tools 내장) |
-| DB | PostgreSQL + pgvector (단일 DB) |
-| 툴 연결 | 자체 MCP 서버 `tour-tools` (공식 `mcp` Python SDK) |
-| 웹 검색 | Tavily (`langchain-tavily`) |
-| AI 보안 | 개인정보 가리기(규칙) + OpenAI Moderation API + LLM 분류기 + 검증 에이전트 |
-| STT / TTS | OpenAI `gpt-transcribe` / ElevenLabs `eleven_flash_v2_5` (구현체 교체 가능한 인터페이스) |
-| 리버스 프록시 · 외부 접속 | Nginx (SSE 버퍼링 off) + Cloudflare Named Tunnel (HTTPS, `.dev` 도메인) |
-| 메일 | Gmail SMTP (비밀번호 재설정 인증코드) |
-| 스케줄러 | APScheduler (`ingest` 컨테이너, 매일 01:00 현행화 · 03:00 품질 평가) |
-| 테스트 | pytest · Vitest + React Testing Library · Playwright (Node LTS·npm, WSL2에서 실행) |
-| 실행 | Docker Compose (WSL2 Ubuntu-22.04에서 개발) |
+| 음성 → 글(STT) | Nemotron 3.5 ASR Streaming 0.6B (로컬 GPU) |
+| 말소리·끼어들기 / 말 끝 감지 | Silero VAD / Smart Turn v3.2 |
+| 글 → 음성(TTS) | Supertonic 3 (로컬 GPU, 문장 단위) |
+| LLM | OpenAI `gpt-6-luna` (판단·답변·검증·인덱싱) |
+| 에이전트 | 앞단 판단 LLM + 뒷단 LangGraph (툴이 필요할 때만) |
+| 툴 | 자체 MCP 서버 `tour-tools`, 9개 (3개 구현됨) |
+| 서버 / 음성 연결 | FastAPI (Python 3.12, uv) / WebSocket |
+| 화면 | 웹앱 1장 (TypeScript + Vite), 음성·글 입력 |
+| Graph RAG / DB | LightRAG / PostgreSQL + pgvector, 임베딩 `text-embedding-3-small` |
+| 출력 검사 | OpenAI Moderation + 툴을 쓴 답은 검증 1회 |
+| 테스트 | pytest · Vitest · Playwright |
+| 실행 | Docker Compose (WSL2), RTX 4060 8GB + NVIDIA Container Toolkit |
 
 자세한 내용은 [`TECH_STACK.md`](TECH_STACK.md)에 있습니다.
 
