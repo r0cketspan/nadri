@@ -1,4 +1,4 @@
-"""nadri 명령줄 — 적재(ingest)·툴 점검(tools)·LightRAG 표본(lightrag).
+"""nadri 명령줄 — 적재(ingest)·툴 점검(tools)·LightRAG 표본(lightrag)·음성 모델 점검(voice).
 
 종료 코드: 성공 0, 실행 실패 1, 설정·인자 오류 2, 예산 초과로 시작 안 함 3.
 """
@@ -11,6 +11,7 @@ import sys
 import time
 from dataclasses import asdict
 from datetime import datetime
+from pathlib import Path
 
 import httpx
 from pydantic import ValidationError
@@ -194,6 +195,13 @@ async def cmd_sample(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+async def cmd_voice_check(args: argparse.Namespace, settings: Settings) -> int:
+    """`nadri voice check` — 전사·합성 모델을 GPU에 함께 올려 점검한다."""
+    from nadri.voice.check import run_check
+
+    return 0 if run_check(settings, args.out) else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """하위 명령 구조를 만든다."""
     p = argparse.ArgumentParser(prog="nadri")
@@ -221,6 +229,11 @@ def build_parser() -> argparse.ArgumentParser:
     sm.add_argument("--query", required=True)
     sm.add_argument("--limit", type=int, default=20)
     sm.set_defaults(func=cmd_sample)
+
+    voice = top.add_parser("voice", help="음성 모델").add_subparsers(dest="cmd", required=True)
+    vc = voice.add_parser("check", help="전사·합성 모델 점검(GPU)")
+    vc.add_argument("--out", type=Path, default=Path("/data/models/check"))
+    vc.set_defaults(func=cmd_voice_check)
     return p
 
 

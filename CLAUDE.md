@@ -158,6 +158,10 @@ docker compose run --rm ingest nadri lightrag sample --query "경복궁" --limit
 # MCP 툴 점검 (langchain-mcp-adapters로 3종 호출, --repeat N은 rag_query 지연 측정)
 docker compose run --rm ingest nadri tools smoke [--question "…"] [--repeat 10]
 
+# 음성 모델 점검 (GPU. 첫 실행은 모델을 내려받는다. 목소리를 바꾸려면 -e TTS_VOICE=M1)
+docker compose --profile voice build voice
+docker compose run --rm voice nadri voice check
+
 # 개발 덮어쓰기 (소스 마운트·tour-tools 핫리로드·127.0.0.1 포트: postgres 5432, lightrag 9621, tour-tools 8001)
 docker compose -f compose.yaml -f compose.dev.yaml up -d
 

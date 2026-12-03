@@ -3,6 +3,7 @@
 import sys
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 from urllib.parse import quote
 
 from pydantic import SecretStr
@@ -20,11 +21,12 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore")
 
     # DB 접속 (ingest = nadri_app, tour-tools = nadri_tools)
+    # voice는 v05까지 DB를 쓰지 않아 값이 없을 수 있다 — 접속 URL을 만들 때 확인한다
     db_host: str = "postgres"
     db_port: int = 5432
     db_name: str = "nadri"
-    db_user: str
-    db_password: SecretStr
+    db_user: str | None = None
+    db_password: SecretStr | None = None
 
     # TourAPI (ingest 전용)
     tourapi_service_key: SecretStr | None = None
@@ -53,6 +55,17 @@ class Settings(BaseSettings):
     # LightRAG 인덱싱 처리 대기 상한(초)
     index_timeout_s: int = 1800
 
+    # 전사(voice)
+    stt_provider: Literal["nemotron"] = "nemotron"
+    stt_model_revision: str = "ea30d66debe3740a08b573244286791d423d6b3e"
+    stt_lookahead_tokens: int = 3  # 0.32초 단위
+
+    # 합성(voice)
+    tts_provider: Literal["supertonic"] = "supertonic"
+    tts_device: Literal["cuda", "cpu"] = "cuda"
+    tts_voice: str = "F1"
+    tts_steps: int = 8
+
     @property
     def database_url(self) -> str:
         """
@@ -61,7 +74,14 @@ class Settings(BaseSettings):
         Returns:
             `postgresql+asyncpg://user:pw@host:port/db` — 사용자·비밀번호는 URL 인코딩한다
             (비밀번호에 @ : / 가 있어도 깨지지 않게).
+
+        Raises:
+            RuntimeError: DB_USER·DB_PASSWORD가 없음(DB를 쓰는 컨테이너에는 반드시 주입)
         """
+        # 1) DB를 쓰는 곳에서만 접속 정보를 요구한다
+        if not self.db_user or self.db_password is None:
+            raise RuntimeError("설정 오류: 환경변수 DB_USER·DB_PASSWORD가 필요합니다")
+        # 2) 사용자·비밀번호를 URL 인코딩해 접속 URL을 만든다
         user = quote(self.db_user, safe="")
         password = quote(self.db_password.get_secret_value(), safe="")
         return f"postgresql+asyncpg://{user}:{password}@{self.db_host}:{self.db_port}/{self.db_name}"

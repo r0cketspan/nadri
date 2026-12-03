@@ -97,8 +97,25 @@ services:
       ingest:
         condition: service_completed_successfully
 
+  voice:
+    <<: *hardening
+    build:
+      context: ./backend
+      target: voice
+    image: nadri-voice:dev
+    # 아직 서버가 없어 자동으로 켜지 않는다(v02에서 지운다). 점검: docker compose run --rm voice nadri voice check
+    profiles: [voice]
+    gpus: all
+    environment:
+      HF_HOME: /data/models/hf
+      SUPERTONIC_CACHE_DIR: /data/models/supertonic
+    volumes:
+      - model-data:/data/models
+    command: ["nadri", "voice", "check"]
+
 volumes:
   pg-data:
   wiki-data:
   raw-data:
   lightrag-data:
+  model-data:
