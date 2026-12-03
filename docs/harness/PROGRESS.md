@@ -1,8 +1,8 @@
 # PROGRESS
-- 현재 단계: **Voice AI Agent — Phase 4 작업별 상세 설계 중 (v01~v10 작성, v11~v15 남음)**
+- 현재 단계: **Voice AI Agent — Phase 4 완료 (v01~v15 설계 작성), 다음은 Phase 5 구현**
 - 게이트: **G1 ✅ (2026-12-02)** · **G2 ✅ (2026-12-02)** · **G3 ✅ (2026-12-03)** · **G4 ✅ (2026-12-03)** · G5 (작업별, 아래 표)
-- 다음 할 일: 사용자가 v06~v10 설계 PR 병합 → dev pull → 새 브랜치 `docs/voice-agent-phase4-specs-3` → v11~v15 spec/test 작성
-- 브랜치: v06~v10 설계는 `docs/voice-agent-phase4-specs-2`. 기준 `dev`(GitHub 기본 브랜치), 릴리스 `prod`. PR #1~#6 병합됨
+- 다음 할 일: 사용자가 v11~v15 설계 PR 병합 → dev pull → 새 브랜치 `feat/voice-agent-v01-gpu` → v01 구현
+- 브랜치: v11~v15 설계는 `docs/voice-agent-phase4-specs-3`. 기준 `dev`(GitHub 기본 브랜치), 릴리스 `prod`. PR #1~#7 병합됨
 - 새 세션: 먼저 `git pull`로 최신을 받은 뒤 이 파일을 읽는다
 
 ## 작업 현황
@@ -20,11 +20,11 @@
 | v08-output-check | 말하기 전에 유해한 답과 지어낸 답 걸러내기 | ✅ | feat/voice-agent-v08-output-check | | | |
 | v09-measure | 명령 하나로 지연 시간과 정확도 재기 | ✅ | feat/voice-agent-v09-measure | | | |
 | v10-tourapi-tools | 운영시간·요금, 축제, 주변 장소 실시간 조회 | ✅ | feat/voice-agent-v10-tourapi-tools | | | |
-| v11-weather | 지역·날짜별 날씨 예보 조회 | | feat/voice-agent-v11-weather | | | |
-| v12-plan-course | 서울·제주 하루 여행 코스 제안 | | feat/voice-agent-v12-plan-course | | | |
-| v13-crowd | 서울 현재 혼잡도와 30일 예측 조회 | | feat/voice-agent-v13-crowd | | | |
-| v14-stt-compare | Nemotron과 Whisper를 비교하고 측정 결과 정리 | | feat/voice-agent-v14-stt-compare | | | |
-| v15-release-check | 빈 환경에서 설치해 켜지는지, 문서가 맞는지 점검 | | feat/voice-agent-v15-release-check | | | |
+| v11-weather | 지역·날짜별 날씨 예보 조회 | ✅ | feat/voice-agent-v11-weather | | | |
+| v12-plan-course | 서울·제주 하루 여행 코스 제안 | ✅ | feat/voice-agent-v12-plan-course | | | |
+| v13-crowd | 서울 현재 혼잡도와 30일 예측 조회 | ✅ | feat/voice-agent-v13-crowd | | | |
+| v14-stt-compare | Nemotron과 Whisper를 비교하고 측정 결과 정리 | ✅ | feat/voice-agent-v14-stt-compare | | | |
+| v15-release-check | 빈 환경에서 설치해 켜지는지, 문서가 맞는지 점검 | ✅ | feat/voice-agent-v15-release-check | | | |
 
 ## 막힌 것 / 사용자 확인 필요
 
@@ -43,12 +43,15 @@
 | `TECH_STACK.md`, `README.md`, `SECURITY_GUIDE.md` | Voice AI Agent 기준 |
 | `docs/images/architecture.*`, `docs/images/src/` | 구성도와 생성 스크립트(구성도 `arch.py`, ERD `erd.py`, 배너 `banner.py`). 렌더: debian 컨테이너 + librsvg2-bin + fonts-noto-cjk |
 | `tasks/01-e2e-tools-slice/` | 구현 완료 |
-| `tasks/v01-gpu`~`v10-tourapi-tools` | spec·test 2026-12-03 작성 |
+| `tasks/v01-gpu`~`v15-release-check` | spec·test 2026-12-03 작성 |
 | `tasks/02`~`26` | 이전 챗봇용, 삭제함(git `475dd5d`에 남음) |
 | `docs/analysis/01-data-sources.md`, `02-voice-agent-pilot.md` | 데이터 원천 조사, 사용자 작성 1차 아키텍처 |
 
 ## 결정 로그 (Voice AI Agent)
 
+- 2026-12-03 Phase 4 v11~v15(추천안대로 정한 세부): 날씨는 서울·제주시·서귀포 대표 지점, 그냥 "제주"는 제주시 · 코스는 코드가 장소를 고르고 AI는 말로 풀기만, 이동 시간은 말하지 않음 · 혼잡도 예측은 그 장소의 30일 안에서만 비교 · 제주의 "지금" 혼잡도는 자료 없음 · Whisper는 Faster-Whisper 변환판, 측정 전 연습 1번(LightRAG가 같은 질문을 기억하므로) · 빈 환경 설치는 `nadri-clean` 이름으로 해서 쓰던 데이터를 지킴
+- 2026-12-03 발견: `tour-tools`의 httpx 로그가 요청 주소를 남김 → v10 spec에 로그 끄기 추가(키 노출 방지). v13은 v10의 `find_place`를 쓰므로 의존을 v08·v10으로 고침(program_list)
+- 2026-12-03 외부 API 호출: 기상청·집중률은 지금 키로 403/30(활용 신청 전). 서울 인구데이터는 시험용 키로 성공, https 안 됨, 시험용 키는 항상 광화문·덕수궁을 줌
 - 2026-12-03 Phase 4 v06~v10(추천안대로 정한 세부): v06에서 "누르고 말하기"를 없앰 · 말 없는 2분은 전사문이 나와야 다시 셈(TV 잡음 대비, v05 변경) · 끊긴 턴도 질문은 이력에 남김 · 걸린 답의 원문은 저장하지 않음 · 거절이 맞았는지는 사람이 채점 · 장소 이름이 애매하면 짐작하지 않고 되물음 · **A9**: 툴 서버에는 "오늘 실시간 호출 수 +1" DB 함수 실행 권한만 줌, 하루 적재 800 + 실시간 200
 - 2026-12-03 TourAPI 실제 호출 5번(적재 카운터에 5 기록): 축제 조회는 진행 중인 행사도 나옴, 주변 조회는 거리순, 이름 검색 정상. 제주 축제 + `eventEndDate`는 0건(이유 미확인)
 - 2026-12-03 Phase 4 v01~v05(추천안대로 정한 세부): `supertonic`은 CPU판 onnxruntime이 따라오지 않게 따로 설치 · v07 전에는 AI가 답하는 중의 글 입력을 잠금 · 출처는 답에 이름이 나온 장소만 표시 · 턴 기록을 만들지 못하면 LLM을 부르지 않음(한도를 셀 수 없으므로) · 툴 서버 계정은 통화 기록을 볼 수 없음
