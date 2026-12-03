@@ -1,8 +1,8 @@
 # PROGRESS
-- 현재 단계: **Voice AI Agent — G4 통과 (2026-12-03), 다음은 Phase 4 작업별 상세 설계**
+- 현재 단계: **Voice AI Agent — Phase 4 작업별 상세 설계 중 (v01~v05 작성, v06~v15 남음)**
 - 게이트: **G1 ✅ (2026-12-02)** · **G2 ✅ (2026-12-02)** · **G3 ✅ (2026-12-03)** · **G4 ✅ (2026-12-03)** · G5 (작업별, 아래 표)
-- 다음 할 일: 사용자가 G4 PR 병합 → dev pull → 새 브랜치 `docs/voice-agent-phase4-specs` → v01~v05 spec/test 작성(5개씩 나눠 진행)
-- 브랜치: G4 문서는 `docs/voice-agent-g4-tasks`. 기준 `dev`(GitHub 기본 브랜치), 릴리스 `prod`. PR #1~#4 병합됨
+- 다음 할 일: 사용자가 v01~v05 설계 PR 병합 → dev pull → 새 브랜치 `docs/voice-agent-phase4-specs-2` → v06~v10 spec/test 작성
+- 브랜치: v01~v05 설계는 `docs/voice-agent-phase4-specs`. 기준 `dev`(GitHub 기본 브랜치), 릴리스 `prod`. PR #1~#5 병합됨
 - 새 세션: 먼저 `git pull`로 최신을 받은 뒤 이 파일을 읽는다
 
 ## 작업 현황
@@ -10,11 +10,11 @@
 | 작업id | 하는 일 | spec/test | 브랜치 | 구현·테스트 | 커밋 | G5 병합 |
 |---|---|---|---|---|---|---|
 | 01-e2e-tools-slice | 관광 데이터 적재, 검색, 툴 3개 | ✅ | feat/01-e2e-tools-slice | ✅ 단위 125·통합 8 통과, HITL 완료 | 7332115 | ✅ (2026-11-28) |
-| v01-gpu | 전사·음성 합성 모델을 GPU 컨테이너에서 함께 켜기 | | feat/voice-agent-v01-gpu | | | |
-| v02-web-audio | 웹 화면을 만들고 마이크 소리와 AI 음성 주고받기 | | feat/voice-agent-v02-web-audio | | | |
-| v03-front-agent | 인사·잡담에 바로 답하고, 툴이 필요한지 판단하기 | | feat/voice-agent-v03-front-agent | | | |
-| v04-back-agent | 안내 멘트를 먼저 들려주고 툴로 찾아 답하기 | | feat/voice-agent-v04-back-agent | | | |
-| v05-call-record | 통화 기록 저장, 하루 300턴 등 사용 한도 걸기 | | feat/voice-agent-v05-call-record | | | |
+| v01-gpu | 전사·음성 합성 모델을 GPU 컨테이너에서 함께 켜기 | ✅ | feat/voice-agent-v01-gpu | | | |
+| v02-web-audio | 웹 화면을 만들고 마이크 소리와 AI 음성 주고받기 | ✅ | feat/voice-agent-v02-web-audio | | | |
+| v03-front-agent | 인사·잡담에 바로 답하고, 툴이 필요한지 판단하기 | ✅ | feat/voice-agent-v03-front-agent | | | |
+| v04-back-agent | 안내 멘트를 먼저 들려주고 툴로 찾아 답하기 | ✅ | feat/voice-agent-v04-back-agent | | | |
+| v05-call-record | 통화 기록 저장, 하루 300턴 등 사용 한도 걸기 | ✅ | feat/voice-agent-v05-call-record | | | |
 | v06-call-mode | 말이 끝난 것을 알아채 버튼 없이 계속 대화하기 | | feat/voice-agent-v06-call-mode | | | |
 | v07-barge-in | 사용자가 끼어들면 AI가 1초 안에 멈추기 | | feat/voice-agent-v07-barge-in | | | |
 | v08-output-check | 말하기 전에 유해한 답과 지어낸 답 걸러내기 | | feat/voice-agent-v08-output-check | | | |
@@ -43,11 +43,13 @@
 | `TECH_STACK.md`, `README.md`, `SECURITY_GUIDE.md` | Voice AI Agent 기준 |
 | `docs/images/architecture.*`, `docs/images/src/` | 구성도와 생성 스크립트(구성도 `arch.py`, ERD `erd.py`, 배너 `banner.py`). 렌더: debian 컨테이너 + librsvg2-bin + fonts-noto-cjk |
 | `tasks/01-e2e-tools-slice/` | 구현 완료 |
+| `tasks/v01-gpu`~`v05-call-record` | spec·test 2026-12-03 작성 |
 | `tasks/02`~`26` | 이전 챗봇용, 삭제함(git `475dd5d`에 남음) |
 | `docs/analysis/01-data-sources.md`, `02-voice-agent-pilot.md` | 데이터 원천 조사, 사용자 작성 1차 아키텍처 |
 
 ## 결정 로그 (Voice AI Agent)
 
+- 2026-12-03 Phase 4 v01~v05(추천안대로 정한 세부): `supertonic`은 CPU판 onnxruntime이 따라오지 않게 따로 설치 · v07 전에는 AI가 답하는 중의 글 입력을 잠금 · 출처는 답에 이름이 나온 장소만 표시 · 턴 기록을 만들지 못하면 LLM을 부르지 않음(한도를 셀 수 없으므로) · 툴 서버 계정은 통화 기록을 볼 수 없음
 - 2026-12-03 **G4 승인(Voice)**: 작업 15개(v01~v15) · Q1 v04에 이미 있는 툴 3개 모두 연결(FR-281 변경) · Q2 휴대폰 접속은 v15 뒤에 따로 · Q3 답 검사는 끼어들기 뒤 v08 · Q4 이전 02~26 spec 폴더 삭제 · 브랜치 이름 `feat/voice-agent-<작업id>`
 - 2026-12-03 G3(Voice): 컨테이너 5개, Context Memory 하나를 Front-End·Back-End가 공유, 새 접속이 옛 접속을 대신함, 툴 호출은 LangGraph ToolNode(MCP는 연결 방식), 안내 멘트는 긴 것 여러 개, 표시 이름 Nadri
 - 2026-12-02 **G2 승인(Voice AI Agent)**: 논문에서 따라 할 수 있는 것은 모두 따라 한다(벤치마킹 목적). STT Nemotron · TTS Supertonic 3 GPU(사용자가 들어 보고 선택, Magpie 제외) · 앞단 LLM이 `<tc_bos>` 판단, 뒷단 LangGraph는 툴이 필요할 때만, 검증도 툴을 쓴 답만 · `gpt-6-luna` 생각 모드 없음 · 끼어들기 Silero 0.3초 · 웹앱 + 글 입력, PC 브라우저 먼저(G1 D-201·D-214 변경) · 툴 9개(`get_crowd` 포함) · NVIDIA Container Toolkit 설치 확인
