@@ -1,8 +1,8 @@
 # PROGRESS
-- 현재 단계: **Voice AI Agent — Phase 5 구현 (v01 구현 완료, G5 대기)**
+- 현재 단계: **Voice AI Agent — Phase 5 구현 (v02 구현 완료, G5 대기)**
 - 게이트: **G1 ✅ (2026-12-02)** · **G2 ✅ (2026-12-02)** · **G3 ✅ (2026-12-03)** · **G4 ✅ (2026-12-03)** · G5 (작업별, 아래 표)
-- 다음 할 일: 사용자가 목소리 샘플을 듣고(H1) 하나 고르기(H2) → `TTS_VOICE` 기본값 반영 → v01 PR 병합(G5) → dev pull → `feat/voice-agent-v02-web-audio`
-- 브랜치: v01은 `feat/voice-agent-v01-gpu`. 기준 `dev`(GitHub 기본 브랜치), 릴리스 `prod`. PR #1~#8 병합됨
+- 다음 할 일: 사용자가 `http://localhost:8080`에서 확인(v02 H1~H3) → v02 PR 병합(G5) → dev pull → `feat/voice-agent-v03-front-agent`
+- 브랜치: v02는 `feat/voice-agent-v02-web-audio`. 기준 `dev`(GitHub 기본 브랜치), 릴리스 `prod`. PR #1~#9 병합됨
 - 새 세션: 먼저 `git pull`로 최신을 받은 뒤 이 파일을 읽는다
 
 ## 작업 현황
@@ -10,8 +10,8 @@
 | 작업id | 하는 일 | spec/test | 브랜치 | 구현·테스트 | 커밋 | G5 병합 |
 |---|---|---|---|---|---|---|
 | 01-e2e-tools-slice | 관광 데이터 적재, 검색, 툴 3개 | ✅ | feat/01-e2e-tools-slice | ✅ 단위 125·통합 8 통과, HITL 완료 | 7332115 | ✅ (2026-11-28) |
-| v01-gpu | 전사·음성 합성 모델을 GPU 컨테이너에서 함께 켜기 | ✅ | feat/voice-agent-v01-gpu | ✅ 단위 149 통과, GPU 점검 통과, 사용자 확인 대기 | PR 참고 | |
-| v02-web-audio | 웹 화면을 만들고 마이크 소리와 AI 음성 주고받기 | ✅ | feat/voice-agent-v02-web-audio | | | |
+| v01-gpu | 전사·음성 합성 모델을 GPU 컨테이너에서 함께 켜기 | ✅ | feat/voice-agent-v01-gpu | ✅ 단위 149 통과, GPU 점검 통과, 목소리 선택 대기 | 5dc1e0c | ✅ PR #9 |
+| v02-web-audio | 웹 화면을 만들고 마이크 소리와 AI 음성 주고받기 | ✅ | feat/voice-agent-v02-web-audio | ✅ 서버 178·화면 6·브라우저 6 통과, 사용자 확인 대기 | PR 참고 | |
 | v03-front-agent | 인사·잡담에 바로 답하고, 툴이 필요한지 판단하기 | ✅ | feat/voice-agent-v03-front-agent | | | |
 | v04-back-agent | 안내 멘트를 먼저 들려주고 툴로 찾아 답하기 | ✅ | feat/voice-agent-v04-back-agent | | | |
 | v05-call-record | 통화 기록 저장, 하루 300턴 등 사용 한도 걸기 | ✅ | feat/voice-agent-v05-call-record | | | |
@@ -28,7 +28,8 @@
 
 ## 막힌 것 / 사용자 확인 필요
 
-- v01 H1·H2: 목소리 샘플 `~/nadri-voice-samples/` 듣고 하나 고르기
+- v02 H1~H3: 직접 말해 보기, 스피커로 들을 때 `self_hear` 횟수(A3), 탭 2개
+- v01 H1·H2(병합됐지만 미정, 지금은 F1): 목소리 샘플 `~/nadri-voice-samples/` 듣고 하나 고르기
 - 사용자 준비: OpenAI 월 한도(v03 전) · 기상청 단기예보 활용 신청(v11 전) · 서울 열린데이터광장 키와 집중률 예측 활용 신청(v13 전) · 질문 30개 녹음(v14 전)
 - 아직 모르는 것 A1~A9: `architecture.md` §15. A1·A2·A4는 v01, A3은 v02에서 확인
 
@@ -50,6 +51,7 @@
 
 ## 결정 로그 (Voice AI Agent)
 
+- 2026-12-03 v02 구현: 문장 끝 표시(머리글만 있는 소리) 추가, Silero는 서버 흐름에서 바로 실행, 빌드 기준 폴더를 레포 루트로. A3는 사용자 확인 대기. 자세히는 v02 spec §9
 - 2026-12-03 v01 구현: A1·A2 해결(두 모델이 함께 GPU, 끊고 다시 시작 20/20), A4는 사용자 청취 대기. GPU 최고 5,238MB(시작 1,390MB 포함). `nvidia-curand` 패키지 추가. 측정표는 v01 spec §10
 - 2026-12-03 Phase 4 v11~v15(추천안대로 정한 세부): 날씨는 서울·제주시·서귀포 대표 지점, 그냥 "제주"는 제주시 · 코스는 코드가 장소를 고르고 AI는 말로 풀기만, 이동 시간은 말하지 않음 · 혼잡도 예측은 그 장소의 30일 안에서만 비교 · 제주의 "지금" 혼잡도는 자료 없음 · Whisper는 Faster-Whisper 변환판, 측정 전 연습 1번(LightRAG가 같은 질문을 기억하므로) · 빈 환경 설치는 `nadri-clean` 이름으로 해서 쓰던 데이터를 지킴
 - 2026-12-03 발견: `tour-tools`의 httpx 로그가 요청 주소를 남김 → v10 spec에 로그 끄기 추가(키 노출 방지). v13은 v10의 `find_place`를 쓰므로 의존을 v08·v10으로 고침(program_list)

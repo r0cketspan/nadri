@@ -143,11 +143,14 @@ cp .env.example .env
 # 단위테스트 (외부 서비스 불필요, 리랭커/onnxruntime 없이)
 cd backend && uv sync --no-group reranker && uv run pytest -m "not integration" -q
 
-# 빌드·기동 (호스트 포트 없음. ingest는 테이블 생성 스크립트 적용 후 종료 0)
+# 빌드·기동 (호스트 포트는 voice의 127.0.0.1:8080뿐, 화면은 http://localhost:8080. ingest는 테이블 생성 스크립트 적용 후 종료 0)
 # tools 이미지는 빌드 스테이지에서 리랭커를 ONNX int8로 변환한다(torch는 빌드에만, 수 분 걸림)
 docker compose build
 docker compose up -d
 docker compose ps -a
+
+# 화면 테스트 (Vitest, Playwright). 브라우저는 처음 한 번 npx playwright install chromium
+cd web && npm ci && npm test && npm run e2e
 
 # 적재·재인덱싱·측정 (R = docker compose run --rm ingest)
 docker compose run --rm ingest nadri ingest count                                    # 서울·제주 × 8종 totalCount (TourAPI 16호출)
@@ -159,7 +162,7 @@ docker compose run --rm ingest nadri lightrag sample --query "경복궁" --limit
 docker compose run --rm ingest nadri tools smoke [--question "…"] [--repeat 10]
 
 # 음성 모델 점검 (GPU. 첫 실행은 모델을 내려받는다. 목소리를 바꾸려면 -e TTS_VOICE=M1)
-docker compose --profile voice build voice
+docker compose build voice
 docker compose run --rm voice nadri voice check
 
 # 개발 덮어쓰기 (소스 마운트·tour-tools 핫리로드·127.0.0.1 포트: postgres 5432, lightrag 9621, tour-tools 8001)

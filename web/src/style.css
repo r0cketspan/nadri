@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+/* 버튼의 display 때문에 hidden이 무시되지 않게 한다 */
+[hidden] { display: none !important; }
+body { margin: 0; background: #e5e7eb; color: #111827; font-family: system-ui, "Malgun Gothic", sans-serif; }
+#app { display: flex; flex-direction: column; width: 100%; max-width: 480px; height: 100dvh; margin: 0 auto; background: #fff; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; }
+h1 { margin: 0; font-size: 20px; color: #5b21b6; }
+#state { color: #4b5563; font-size: 14px; }
+#log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.bubble { max-width: 85%; margin: 0; padding: 10px 14px; border-radius: 16px; overflow-wrap: anywhere; line-height: 1.5; }
+.bubble.user { align-self: flex-end; background: #5b21b6; color: #fff; }
+.bubble.partial { opacity: 0.6; }
+.bubble.ai { align-self: flex-start; background: #f3f4f6; }
+#notice { margin: 0; padding: 8px 16px; color: #b91c1c; font-size: 14px; text-align: center; }
+#notice:empty { display: none; }
+footer { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-top: 1px solid #e5e7eb; }
+button { flex: 1; padding: 14px; border: 0; border-radius: 12px; background: #5b21b6; color: #fff; font: inherit; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+#ptt { flex: 3; touch-action: none; user-select: none; -webkit-user-select: none; }
+#ptt.down { background: #0f766e; }
+#stop { background: #6b7280; }
+footer a { width: 100%; color: #6b7280; font-size: 11px; text-align: center; }

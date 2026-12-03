@@ -19,6 +19,7 @@ dependencies = [
 [project.scripts]
 nadri = "nadri.cli:main"
 nadri-tools = "nadri.tools.server:main"
+nadri-voice = "nadri.voice.main:main"
 
 [dependency-groups]
 # 런타임(tour-tools): ONNX Runtime CPU + 토크나이저만 — torch 없음
@@ -27,8 +28,8 @@ reranker = ["onnxruntime==1.32.0", "tokenizers==0.23.3", "numpy==2.5.5"]
 reranker-export = ["torch==2.15.0", "transformers==5.24.1", "onnx==1.23.2", "onnxruntime==1.32.0", "huggingface-hub==2.5.0"]
 # 런타임(voice): 전사(torch)·합성(onnxruntime-gpu). supertonic은 CPU판 onnxruntime을 끌고 오므로 Dockerfile에서 따로 설치
 # nvidia-curand: onnxruntime-gpu에 필요하지만 torch가 가져오지 않는다. torch의 CUDA 13.2와 같은 버전
-voice = ["torch==2.15.0", "transformers==5.24.1", "onnxruntime-gpu==1.32.0", "nvidia-curand==10.4.2.66", "numpy==2.5.5", "soundfile==0.14.0", "huggingface-hub==2.5.0"]
-dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "pyyaml==6.0.4", "numpy==2.5.5"]
+voice = ["torch==2.15.0", "transformers==5.24.1", "onnxruntime-gpu==1.32.0", "nvidia-curand==10.4.2.66", "numpy==2.5.5", "soundfile==0.14.0", "huggingface-hub==2.5.0", "fastapi==0.165.1", "uvicorn[standard]==0.54.0", "silero-vad==6.3"]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "pyyaml==6.0.4", "numpy==2.5.5", "fastapi==0.165.1"]
 
 [tool.uv]
 default-groups = ["dev"]
