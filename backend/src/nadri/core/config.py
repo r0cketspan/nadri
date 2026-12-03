@@ -66,6 +66,12 @@ class Settings(BaseSettings):
     tts_voice: str = "F1"
     tts_steps: int = 8
 
+    # 화면 접속·말소리 감지(voice)
+    allowed_origins: str = "http://localhost:8080,http://127.0.0.1:8080"  # 쉼표로 구분
+    vad_threshold: float = 0.5
+    preroll_ms: int = 500
+    ptt_max_s: float = 30.0
+
     @property
     def database_url(self) -> str:
         """

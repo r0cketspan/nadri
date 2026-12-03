@@ -1,5 +1,5 @@
-# nadri — 01 최소 E2E: postgres · lightrag · tour-tools · ingest
-# 호스트 포트는 열지 않는다(통합 테스트용 포트는 compose.dev.yaml).
+# nadri — postgres · lightrag · tour-tools · ingest · voice
+# 호스트 포트는 voice의 127.0.0.1:8080뿐이다(통합 테스트용 포트는 compose.dev.yaml).
 # 각 서비스에는 필요한 비밀값만 넣는다(.env에서 읽음).
 name: nadri
 
@@ -47,7 +47,8 @@ services:
   ingest:
     <<: *hardening
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
       target: app
     image: nadri-app:dev
     # 기본 명령: 테이블 생성 스크립트(alembic upgrade head) 적용 후 종료(0).
@@ -71,7 +72,8 @@ services:
   tour-tools:
     <<: *hardening
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
       target: tools
     image: nadri-tools:dev
     restart: unless-stopped
@@ -100,18 +102,27 @@ services:
   voice:
     <<: *hardening
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
       target: voice
     image: nadri-voice:dev
-    # 아직 서버가 없어 자동으로 켜지 않는다(v02에서 지운다). 점검: docker compose run --rm voice nadri voice check
-    profiles: [voice]
+    restart: unless-stopped
+    # 호스트에 여는 유일한 포트. 이 PC에서만 접속된다
+    ports:
+      - "127.0.0.1:8080:8080"
     gpus: all
     environment:
       HF_HOME: /data/models/hf
       SUPERTONIC_CACHE_DIR: /data/models/supertonic
     volumes:
       - model-data:/data/models
-    command: ["nadri", "voice", "check"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8080/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      # 처음에는 모델을 내려받느라 오래 걸린다
+      start_period: 600s
 
 volumes:
   pg-data:
