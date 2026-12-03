@@ -22,3 +22,7 @@ services:
       - ./backend/alembic:/app/alembic
     ports:
       - "127.0.0.1:8001:8000"
+
+  voice:
+    volumes:
+      - ./backend/src:/app/src

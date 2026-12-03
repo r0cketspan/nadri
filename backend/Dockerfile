@@ -1,4 +1,4 @@
-# nadri 백엔드 이미지 — 타깃 app(ingest, 02부터 api) / tools(tour-tools, 리랭커 int8 ONNX 모델 포함)
+# nadri 백엔드 이미지 — 타깃 app(ingest) / tools(tour-tools, 리랭커 int8 ONNX 모델 포함) / voice(전사·합성, GPU)
 # 빌드: docker compose build  (레포 루트에서)
 
 # uv 바이너리(버전 고정)
@@ -50,3 +50,15 @@ RUN uv sync --frozen --no-dev --group reranker
 USER nadri
 EXPOSE 8000
 CMD ["nadri-tools"]
+
+# 5) voice: 전사(torch CUDA)·합성(onnxruntime-gpu). 모델 파일은 이미지에 넣지 않고 model-data 볼륨에 내려받는다
+FROM base AS voice
+# 빈 model-data 볼륨을 처음 마운트할 때 이 소유권이 복사된다
+RUN mkdir -p /data/models && chown nadri:nadri /data/models
+RUN uv sync --frozen --no-dev --group voice --no-install-project
+COPY src ./src
+RUN uv sync --frozen --no-dev --group voice
+# CPU판 onnxruntime이 따라오지 않도록 의존성 없이 설치한다(uv sync가 지우지 않게 맨 뒤)
+RUN uv pip install --no-deps supertonic==1.3.1
+USER nadri
+CMD ["nadri", "voice", "check"]

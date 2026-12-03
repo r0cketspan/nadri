@@ -76,3 +76,20 @@ def test_require_missing_exits_2(capsys):
         require(None, "TOURAPI_SERVICE_KEY")
     assert e.value.code == 2
     assert "TOURAPI_SERVICE_KEY" in capsys.readouterr().err
+
+
+def test_voice_defaults():
+    """v01 U1: 음성 설정 기본값."""
+    s = make_settings()
+    assert (s.stt_provider, s.stt_lookahead_tokens) == ("nemotron", 3)
+    assert s.stt_model_revision == "ea30d66debe3740a08b573244286791d423d6b3e"
+    assert (s.tts_provider, s.tts_device, s.tts_voice, s.tts_steps) == ("supertonic", "cuda", "F1", 8)
+
+
+def test_db_values_are_optional(monkeypatch):
+    """v01 U2: DB 값 없이 설정이 만들어지고, 접속 URL만 RuntimeError."""
+    monkeypatch.delenv("DB_USER", raising=False)
+    monkeypatch.delenv("DB_PASSWORD", raising=False)
+    s = Settings()
+    with pytest.raises(RuntimeError, match="DB_USER"):
+        _ = s.database_url
