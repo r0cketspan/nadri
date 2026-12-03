@@ -24,7 +24,7 @@
 | U16 | `tests/tools/test_find_nearby.py` | 기준 장소 포함 응답 | 자신은 빠짐, 거리순, 좌표 없음 |
 | U17 | 〃 | 반경 0 / 6km, 이름 51자 | 거절, 호출 0번 |
 | U18 | 세 파일 공통 | 오류 22, 23, 시간 초과 | 정한 글. 키와 주소가 없음 |
-| U19 | 〃 | 로그 | 장소 이름과 키 없음 |
+| U19 | 〃 | 로그(`build_app` 설정으로 실제 httpx 로그까지) | 장소 이름, 키, 주소 없음 |
 | U20 | `tests/tools/test_auth.py` | 키 있음 / 없음 | 툴 6개 / 3개, 둘 다 켜짐 |
 | U21 | `tests/agent/test_tools.py` | 새 툴이 없음 / 기존 툴이 없음 | 정상 / 오류 |
 | U22 | `tests/agent/test_prompts.py` | 앞단 툴 목록 | 실제 있는 툴과 같음 |

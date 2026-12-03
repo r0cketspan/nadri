@@ -15,7 +15,7 @@
 | 4. 검사와 툴 확장 | v08 ~ v13 | 답을 검사하고, 측정 명령과 툴 9개가 생긴다 |
 | 5. 측정과 마무리 | v14 ~ v15 | Nemotron과 Whisper를 비교하고, 새로 설치해도 켜진다 |
 
-순서: 기본은 번호순이다. 툴 작업(v10~v13)은 v04와 v08이 끝나면 할 수 있고, v12만 v10이 먼저 필요하다.
+순서: 기본은 번호순이다. 툴 작업(v10~v13)은 v04와 v08이 끝나면 할 수 있고, v12와 v13은 v10이 먼저 필요하다.
 
 ### 작업 규칙
 - 작업 하나가 브랜치 하나(`feat/voice-agent-<작업id>`, 예: `feat/voice-agent-v01-gpu`)와 PR 하나다.
@@ -40,7 +40,7 @@
 | v10-tourapi-tools | 실시간 관광 툴 3개 | `tools/{tour_live,find_festival,find_nearby,server}.py`, `core/tourapi.py`, `backend/alembic/versions/0003_*.py` | 툴 3개, 등록, API 호출, 호출 수 기록 권한 | v04, v08 | 운영시간·요금, 축제, 주변 장소. 하루 한도를 함께 센다. **A9 해결** |
 | v11-weather | 날씨 툴 | `tools/{get_weather,server}.py`, `core/config.py` | 기상청 조회, 등록, API 키 | v04, v08 | 지역과 날짜로 날씨 예보 조회 |
 | v12-plan-course | 여행 코스 툴 | `tools/{plan_course,server}.py` | 코스 만들기, 등록 | v10 | 저장된 장소와 실시간 정보로 하루 일정 제안 |
-| v13-crowd | 혼잡도 툴 | `tools/{get_crowd,server}.py`, `core/config.py` | 혼잡도 조회, 등록, API 키 | v04, v08 | 서울 현재 혼잡도와 30일 예측. **A7 확인, 4단계 완료** |
+| v13-crowd | 혼잡도 툴 | `tools/{get_crowd,server}.py`, `core/config.py` | 혼잡도 조회, 등록, API 키 | v08, v10 | 서울 현재 혼잡도와 30일 예측. **A7 확인, 4단계 완료** |
 | v14-stt-compare | 전사 비교와 결과 정리 | `voice/stt/whisper.py`, `measure/`, `docs/measure/report.md`, 툴 설명·프롬프트 | Whisper, 비교 측정, 결과표, 문구 조정 | v09, v12, v13 | 사용자 녹음으로 두 모델 비교. 유해성 검사 켬/끔 비교. 논문 수치와 나란히 정리. **A5 확인, 5단계 완료** |
 | v15-release-check | 마무리 점검 | `backend/tests/test_compose.py`, `.env.example`, `README.md`, `CLAUDE.md` | 컨테이너 보안 설정 검사, 키 이름, 사용 방법 | 전부 | 빈 상태에서 설치해 켜지는지 확인. 문서를 실제와 맞춤 |
 
