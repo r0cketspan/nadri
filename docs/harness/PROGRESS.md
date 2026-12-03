@@ -1,8 +1,8 @@
 # PROGRESS
-- 현재 단계: **Voice AI Agent — Phase 4 작업별 상세 설계 중 (v01~v05 작성, v06~v15 남음)**
+- 현재 단계: **Voice AI Agent — Phase 4 작업별 상세 설계 중 (v01~v10 작성, v11~v15 남음)**
 - 게이트: **G1 ✅ (2026-12-02)** · **G2 ✅ (2026-12-02)** · **G3 ✅ (2026-12-03)** · **G4 ✅ (2026-12-03)** · G5 (작업별, 아래 표)
-- 다음 할 일: 사용자가 v01~v05 설계 PR 병합 → dev pull → 새 브랜치 `docs/voice-agent-phase4-specs-2` → v06~v10 spec/test 작성
-- 브랜치: v01~v05 설계는 `docs/voice-agent-phase4-specs`. 기준 `dev`(GitHub 기본 브랜치), 릴리스 `prod`. PR #1~#5 병합됨
+- 다음 할 일: 사용자가 v06~v10 설계 PR 병합 → dev pull → 새 브랜치 `docs/voice-agent-phase4-specs-3` → v11~v15 spec/test 작성
+- 브랜치: v06~v10 설계는 `docs/voice-agent-phase4-specs-2`. 기준 `dev`(GitHub 기본 브랜치), 릴리스 `prod`. PR #1~#6 병합됨
 - 새 세션: 먼저 `git pull`로 최신을 받은 뒤 이 파일을 읽는다
 
 ## 작업 현황
@@ -15,11 +15,11 @@
 | v03-front-agent | 인사·잡담에 바로 답하고, 툴이 필요한지 판단하기 | ✅ | feat/voice-agent-v03-front-agent | | | |
 | v04-back-agent | 안내 멘트를 먼저 들려주고 툴로 찾아 답하기 | ✅ | feat/voice-agent-v04-back-agent | | | |
 | v05-call-record | 통화 기록 저장, 하루 300턴 등 사용 한도 걸기 | ✅ | feat/voice-agent-v05-call-record | | | |
-| v06-call-mode | 말이 끝난 것을 알아채 버튼 없이 계속 대화하기 | | feat/voice-agent-v06-call-mode | | | |
-| v07-barge-in | 사용자가 끼어들면 AI가 1초 안에 멈추기 | | feat/voice-agent-v07-barge-in | | | |
-| v08-output-check | 말하기 전에 유해한 답과 지어낸 답 걸러내기 | | feat/voice-agent-v08-output-check | | | |
-| v09-measure | 명령 하나로 지연 시간과 정확도 재기 | | feat/voice-agent-v09-measure | | | |
-| v10-tourapi-tools | 운영시간·요금, 축제, 주변 장소 실시간 조회 | | feat/voice-agent-v10-tourapi-tools | | | |
+| v06-call-mode | 말이 끝난 것을 알아채 버튼 없이 계속 대화하기 | ✅ | feat/voice-agent-v06-call-mode | | | |
+| v07-barge-in | 사용자가 끼어들면 AI가 1초 안에 멈추기 | ✅ | feat/voice-agent-v07-barge-in | | | |
+| v08-output-check | 말하기 전에 유해한 답과 지어낸 답 걸러내기 | ✅ | feat/voice-agent-v08-output-check | | | |
+| v09-measure | 명령 하나로 지연 시간과 정확도 재기 | ✅ | feat/voice-agent-v09-measure | | | |
+| v10-tourapi-tools | 운영시간·요금, 축제, 주변 장소 실시간 조회 | ✅ | feat/voice-agent-v10-tourapi-tools | | | |
 | v11-weather | 지역·날짜별 날씨 예보 조회 | | feat/voice-agent-v11-weather | | | |
 | v12-plan-course | 서울·제주 하루 여행 코스 제안 | | feat/voice-agent-v12-plan-course | | | |
 | v13-crowd | 서울 현재 혼잡도와 30일 예측 조회 | | feat/voice-agent-v13-crowd | | | |
@@ -43,12 +43,14 @@
 | `TECH_STACK.md`, `README.md`, `SECURITY_GUIDE.md` | Voice AI Agent 기준 |
 | `docs/images/architecture.*`, `docs/images/src/` | 구성도와 생성 스크립트(구성도 `arch.py`, ERD `erd.py`, 배너 `banner.py`). 렌더: debian 컨테이너 + librsvg2-bin + fonts-noto-cjk |
 | `tasks/01-e2e-tools-slice/` | 구현 완료 |
-| `tasks/v01-gpu`~`v05-call-record` | spec·test 2026-12-03 작성 |
+| `tasks/v01-gpu`~`v10-tourapi-tools` | spec·test 2026-12-03 작성 |
 | `tasks/02`~`26` | 이전 챗봇용, 삭제함(git `475dd5d`에 남음) |
 | `docs/analysis/01-data-sources.md`, `02-voice-agent-pilot.md` | 데이터 원천 조사, 사용자 작성 1차 아키텍처 |
 
 ## 결정 로그 (Voice AI Agent)
 
+- 2026-12-03 Phase 4 v06~v10(추천안대로 정한 세부): v06에서 "누르고 말하기"를 없앰 · 말 없는 2분은 전사문이 나와야 다시 셈(TV 잡음 대비, v05 변경) · 끊긴 턴도 질문은 이력에 남김 · 걸린 답의 원문은 저장하지 않음 · 거절이 맞았는지는 사람이 채점 · 장소 이름이 애매하면 짐작하지 않고 되물음 · **A9**: 툴 서버에는 "오늘 실시간 호출 수 +1" DB 함수 실행 권한만 줌, 하루 적재 800 + 실시간 200
+- 2026-12-03 TourAPI 실제 호출 5번(적재 카운터에 5 기록): 축제 조회는 진행 중인 행사도 나옴, 주변 조회는 거리순, 이름 검색 정상. 제주 축제 + `eventEndDate`는 0건(이유 미확인)
 - 2026-12-03 Phase 4 v01~v05(추천안대로 정한 세부): `supertonic`은 CPU판 onnxruntime이 따라오지 않게 따로 설치 · v07 전에는 AI가 답하는 중의 글 입력을 잠금 · 출처는 답에 이름이 나온 장소만 표시 · 턴 기록을 만들지 못하면 LLM을 부르지 않음(한도를 셀 수 없으므로) · 툴 서버 계정은 통화 기록을 볼 수 없음
 - 2026-12-03 **G4 승인(Voice)**: 작업 15개(v01~v15) · Q1 v04에 이미 있는 툴 3개 모두 연결(FR-281 변경) · Q2 휴대폰 접속은 v15 뒤에 따로 · Q3 답 검사는 끼어들기 뒤 v08 · Q4 이전 02~26 spec 폴더 삭제 · 브랜치 이름 `feat/voice-agent-<작업id>`
 - 2026-12-03 G3(Voice): 컨테이너 5개, Context Memory 하나를 Front-End·Back-End가 공유, 새 접속이 옛 접속을 대신함, 툴 호출은 LangGraph ToolNode(MCP는 연결 방식), 안내 멘트는 긴 것 여러 개, 표시 이름 Nadri
